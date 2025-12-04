@@ -27,6 +27,7 @@ public class MovieController {
         }
         return ResponseEntity.ok(movie);
     }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Movie> createMovie(
             @RequestPart Movie movie,
@@ -35,7 +36,7 @@ public class MovieController {
         Movie savedMovie = movieService.saveOrUpdateMovie(movie, posterFile);
         return ResponseEntity.ok(savedMovie);
     }
-    @PutMapping("/{id}")
+    @PutMapping("/{id}/metadata")
     public ResponseEntity<Movie> updateMovieMetadata(
             @PathVariable int id,
             @RequestBody Movie movie) {
@@ -44,12 +45,8 @@ public class MovieController {
         if (existingMovie == null) {
             return ResponseEntity.notFound().build();
         }
-
-        // Update only metadata fields
         existingMovie.setTitle(movie.getTitle());
         existingMovie.setWatchedDate(movie.getWatchedDate());
-        // DON'T update posterPath here
-
         Movie updatedMovie = movieService.updateMovieC(existingMovie);
         return ResponseEntity.ok(updatedMovie);
     }

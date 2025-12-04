@@ -14,7 +14,7 @@ import java.util.*;
 public class MovieService {
     @Autowired
     private MovieRepo movieRepo;
-    final String UPLOAD_DIR = "C:\\Users\\Asus\\Desktop\\posters";
+    final String UPLOAD_DIR = "C:\\Users\\Asus\\Desktop\\posters\\";
     public List<Movie> getAllMovies(){
         return movieRepo.findAll();
     }
@@ -28,7 +28,7 @@ public class MovieService {
 
         Files.createDirectories(filePath.getParent());
         Files.copy(posterFile.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-        movie.setPosterPath(UPLOAD_DIR + filename);
+        movie.setPosterPath(filename);
 
         return movieRepo.save(movie);
     }
