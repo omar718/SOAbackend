@@ -14,17 +14,17 @@ public class Movie {
     @Column(name = "watchedDate")
     public Date watchedDate;
     @Lob
-    @Column (name = "poster", columnDefinition = "LONGBLOB")
-    public byte[] poster;
+    @Column (name = "poster")
+    public String posterPath;
 
     public Movie() {
     }
 
-    public Movie(Integer id, String title, Date watchedDate, byte[] poster) {
+    public Movie(Integer id, String title, Date watchedDate, String posterPath) {
         this.id = id;
         this.title= title;
         this.watchedDate = watchedDate;
-        this.poster = poster;
+        this.posterPath = posterPath;
     }
 
     public int getId() {
@@ -51,12 +51,12 @@ public class Movie {
         this.watchedDate = watchedDate;
     }
 
-    public byte[] getPoster() {
-        return poster;
+    public String getPosterPath() {
+        return posterPath;
     }
 
-    public void setPoster(byte[] poster) {
-        this.poster = poster;
+    public void setPosterPath(String posterPath) {
+        this.posterPath = posterPath;
     }
 
 }

@@ -1,12 +1,12 @@
 package com.soa.project.controller;
-
 import com.soa.project.Entity.Movie;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import com.soa.project.service.MovieService;
+import org.springframework.web.multipart.*;
 
+import java.io.IOException;
 import java.util.List;
 @RestController
 @RequestMapping("/api/movies")
@@ -27,19 +27,42 @@ public class MovieController {
         }
         return ResponseEntity.ok(movie);
     }
-    @PostMapping
-    public ResponseEntity<Movie> saveMovie(@RequestBody Movie movie){
-        Movie createdMovie = movieService.saveOrUpdateMovie(movie);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdMovie);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Movie> createMovie(
+            @RequestPart Movie movie,
+            @RequestPart("poster") MultipartFile posterFile) throws IOException {
+
+        Movie savedMovie = movieService.saveOrUpdateMovie(movie, posterFile);
+        return ResponseEntity.ok(savedMovie);
     }
-    @PutMapping("{id}")
-    public ResponseEntity<Movie> updateMovie(@PathVariable int id, @RequestBody Movie movie){
+    @PutMapping("/{id}")
+    public ResponseEntity<Movie> updateMovieMetadata(
+            @PathVariable int id,
+            @RequestBody Movie movie) {
+
+        Movie existingMovie = movieService.getMovieById(id);
+        if (existingMovie == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Update only metadata fields
+        existingMovie.setTitle(movie.getTitle());
+        existingMovie.setWatchedDate(movie.getWatchedDate());
+        // DON'T update posterPath here
+
+        Movie updatedMovie = movieService.updateMovieC(existingMovie);
+        return ResponseEntity.ok(updatedMovie);
+    }
+
+    @PutMapping(value = "/{id}", consumes= MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Movie> updateMovie(@PathVariable int id, @RequestPart Movie movie,
+                                             @RequestPart("poster") MultipartFile posterFile) throws IOException{
         Movie existingMovie = movieService.getMovieById(id);
         if (existingMovie == null){
             return ResponseEntity.notFound().build();
         }
         movie.setId(id);
-        movieService.saveOrUpdateMovie(movie);
+        movieService.saveOrUpdateMovie(movie, posterFile);
         return ResponseEntity.ok(movie);
     }
     @DeleteMapping("/{id}")
